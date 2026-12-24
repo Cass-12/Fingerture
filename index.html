@@ -30,20 +30,49 @@ button:focus-visible,a:focus-visible{outline:2px solid #b6ff00}
 #fxl{left:2.4%;bottom:5%;display:grid;gap:4px;justify-items:start}
 #shot{position:absolute;left:50%;bottom:5%;translate:-50%;width:clamp(44px,4.2vw,72px);aspect-ratio:1;border-radius:50%;background:#fff;border:2px solid #555;box-shadow:0 0 0 2px #fff}
 #clear{position:absolute;right:2.4%;bottom:5%}
+section{transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1),visibility .7s}
+#app{opacity:0;visibility:hidden;transform:scale(1.04)}
+.in #app{opacity:1;visibility:visible;transform:none}
+.in #home{opacity:0;visibility:hidden;transform:scale(.96)}
+#home h2,#home .card{animation:up .9s cubic-bezier(.2,.8,.2,1) both}#home .card{animation-delay:.12s}
+@keyframes up{from{opacity:0;translate:0 24px}}
+.card{background:#0006;box-shadow:0 24px 60px #0008}
+#prog{background:#fff;height:max(3px,.3vw)}
+button,a{transition:opacity .2s,scale .2s}button:hover,a:hover{opacity:.65}
+#shot:hover{opacity:1;scale:1.08}#shot:active{scale:.92}#shot.busy{opacity:.4}
+#timer{right:2.4%;bottom:12%}
+#toast,#count{position:absolute;left:50%;translate:-50%;pointer-events:none;opacity:0;text-transform:uppercase;text-shadow:0 2px 20px #000}
+#toast{top:6%;font:400 clamp(20px,3vw,44px) Anton,sans-serif;letter-spacing:.04em}
+#count{top:50%;margin-top:-.6em;font:400 min(30vh,30vw)/1.2 Anton,sans-serif}
+#toast.pop{animation:toast 1.2s both}#count.pop{animation:count 1s both}
+@keyframes toast{15%,70%{opacity:1}from{opacity:0;transform:translateY(8px)}to{opacity:0}}
+@keyframes count{from{opacity:0;transform:scale(1.4)}20%,70%{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.85)}}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#flash.pop{animation:flash .6s}
+@keyframes flash{from{opacity:1}}
+#load{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border:3px solid #fff3;border-top-color:#fff;border-radius:50%;opacity:0;animation:spin .8s linear infinite}#load.on{opacity:1}
+@keyframes spin{to{rotate:360deg}}
+dialog{margin:auto;width:min(880px,92vw);padding:14px;background:#111;color:#eef0f3;border:2px solid #eef0f3;border-radius:20px}
+dialog[open]{animation:up .4s both}dialog::backdrop{background:#000c;backdrop-filter:blur(8px)}
+dialog img{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:10px}
+dialog div{display:flex;justify-content:flex-end;align-items:center;gap:20px;padding-top:14px}
+#dl{background:#eef0f3;color:#111;padding:10px 22px;border-radius:99px}
+@media(pointer:coarse){#cursor{display:none}#home{cursor:auto}}
+@media(max-aspect-ratio:1/1){.top.br{display:none}#st{width:45%}#clear{bottom:3%}#fxl{bottom:14%}#timer{bottom:9%}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}#load{animation-duration:.8s!important}}
 </style></head><body>
 
 <section id="home">
   <h2>WELCOME&nbsp; TO</h2>
   <div class="card">
     <canvas id="eye" width="1270" height="360"></canvas>
-    <svg class="title" viewBox="0 0 1000 250" preserveAspectRatio="none" role="img" aria-label="Fingerture"><text x="0" y="248" font-size="285" textLength="1000" lengthAdjust="spacingAndGlyphs">FINGERTURE</text></svg>
+    <svg class="title" viewBox="0 0 1000 250" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Fingerture"><text x="0" y="248" font-size="285" textLength="1000" lengthAdjust="spacingAndGlyphs">FINGERTURE</text></svg>
     <div id="line"></div><div id="prog"></div>
     <button class="bl" id="skip">Drag to continue</button><span class="br">BY CASS</span>
   </div>
   <img id="cursor" alt="" src="hand-point.png">
 </section>
 
-<section id="app" hidden>
+<section id="app">
   <button class="top" id="back"><img alt="" src="hand-home.png">Home</button>
   <h1>FINGERTURE</h1>
   <span class="top br" style="bottom:auto">JUST TAP TO SWITCH</span>
@@ -51,10 +80,14 @@ button:focus-visible,a:focus-visible{outline:2px solid #b6ff00}
     <canvas id="c" width="1280" height="720"></canvas>
     <div class="hud" id="st" role="status">STATUS:<br><span id="status"></span></div>
     <div class="hud" id="fxl"><span>CURRENT FX: <span id="name"></span></span><a id="support" href="https://github.com/Cass-12" target="_blank" rel="noopener">Support the creator</a></div>
-    <button id="shot" aria-label="Save photo"></button>
+    <div id="toast" aria-live="polite"></div><div id="count" aria-live="assertive"></div><div id="flash"></div><div id="load"></div>
+    <button id="shot" aria-label="Take photo"></button>
+    <button class="hud" id="timer">Timer: 3s</button>
     <button class="hud" id="clear">Clear frames</button>
   </div>
 </section>
+
+<dialog id="preview" aria-label="Your photo"><img id="photo" alt="Your captured photo"><div><button id="retake">Retake</button><a id="dl" download="fingerture.png">Save photo</a></div></dialog>
 
 <script type="module">
 const SUPPORT_LINK='https://github.com/Cass-12';
@@ -109,25 +142,16 @@ function video(g,filter){
   g.drawImage(v,0,0,c.width,c.height);g.restore();
 }
 function frame(r,photo,n){
-  const [a,b,w,h]=r;
+  const [a,b,w,h]=r, l=Math.min(36,w/4,h/4);
   x.save();
-  if(photo)x.drawImage(photo,a,b,w,h);
+  if(photo){x.shadowColor='#000a';x.shadowBlur=24;x.drawImage(photo,a,b,w,h);x.shadowBlur=0}
   else{x.beginPath();x.rect(a,b,w,h);x.clip();render(x,r,fx)}
-  x.fillStyle='#0004';
-  for(let y=b;y<b+h;y+=6)x.fillRect(a,y,w,2);
   x.restore();x.save();
-  const j=()=>(Math.random()-.5)*6;
-  x.lineWidth=3;x.shadowBlur=0;
-  x.strokeStyle=P;x.strokeRect(a-5+j(),b+j(),w,h);
-  x.strokeStyle=B;x.strokeRect(a+5+j(),b+j(),w,h);
-  x.strokeStyle=G;x.lineWidth=6;x.shadowColor=G;x.shadowBlur=30;x.strokeRect(a,b,w,h);
-  x.lineWidth=14;
-  const s=Math.min(40,w/3,h/3);
+  x.strokeStyle='#eef0f3';x.lineWidth=2;x.strokeRect(a,b,w,h);
+  x.lineWidth=7;x.lineCap='square';
   for(const [cx,cy,dx,dy] of [[a,b,1,1],[a+w,b,-1,1],[a,b+h,1,-1],[a+w,b+h,-1,-1]]){
-    x.beginPath();x.moveTo(cx+dx*s,cy);x.lineTo(cx,cy);x.lineTo(cx,cy+dy*s);x.stroke();
+    x.beginPath();x.moveTo(cx+dx*l,cy);x.lineTo(cx,cy);x.lineTo(cx,cy+dy*l);x.stroke();
   }
-  x.font='30px "Rubik Glitch",cursive';x.fillStyle=G;
-  x.fillText(n?'✦ kept #'+n:'✦ hold it…',a+4,b>40?b-14:b+34);
   x.restore();
 }
 function pin(now){
@@ -141,11 +165,13 @@ function pin(now){
   history=[];flash=1;
 }
 
-let raf, bag=[], run=0;
+let raf, bag=[], run=0, seenAt=0, shooting=false, delay=3;
 function next(){ // shuffle: every effect once before any repeats
   if(!bag.length)bag=FX.map((_,i)=>i).filter(i=>i!==fx).sort(()=>Math.random()-.5);
   fx=bag.pop();$('name').textContent=FX[fx][0].toUpperCase();
+  pop($('toast'),FX[fx][0]);
 }
+function pop(el,text){el.textContent=text;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
 function loop(){
   raf=requestAnimationFrame(loop);
   if(v.readyState<2||v.currentTime===last)return;
@@ -170,22 +196,28 @@ function loop(){
     seen[id]=t;
     if(ratio<.65)open=false;
     pts.push(q(4),q(8));
-    x.save();x.strokeStyle=G;x.lineWidth=4;x.shadowColor=G;x.shadowBlur=20;
-    x.beginPath();x.moveTo(...q(4));[3,2,5,6,7,8].forEach(k=>x.lineTo(...q(k)));x.stroke();
-    x.fillStyle=P;[4,8].forEach(k=>{x.beginPath();x.arc(...q(k),10,0,7);x.fill()});
-    x.restore();
+    if(!shooting){
+      x.save();x.strokeStyle='#ffffffaa';x.lineWidth=2;
+      x.beginPath();x.moveTo(...q(4));[3,2,5,6,7,8].forEach(k=>x.lineTo(...q(k)));x.stroke();
+      x.fillStyle='#fff';[4,8].forEach(k=>{x.beginPath();x.arc(...q(k),7,0,7);x.fill()});
+      x.restore();
+    }
   });
   pinched=seen;
-  live=null;
+  let target=null;
   if(pts.length&&open){
     const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
     const a=Math.max(0,Math.min(...xs)),b=Math.max(0,Math.min(...ys));
     const w=Math.min(c.width,Math.max(...xs))-a,h=Math.min(c.height,Math.max(...ys))-b;
-    if(w>60&&h>60){live=[a,b,w,h].map(Math.round);history.push({t:now,r:live})}
+    if(w>60&&h>60)target=[a,b,w,h];
   }
+  if(target){
+    live=live?live.map((p,i)=>p+(target[i]-p)*.4):target;seenAt=now;
+    history.push({t:now,r:live.map(Math.round)});
+  }else if(pts.length||now-seenAt>200)live=null;
   history=history.filter(h=>now-h.t<1500);
   if(fire){pin(now);next()}
-  if(live)frame(live);
+  if(live)frame(live.map(Math.round));
   if(flash>.02){x.fillStyle=`rgba(255,255,255,${flash})`;x.fillRect(0,0,c.width,c.height);flash*=.7}
 }
 
@@ -194,15 +226,19 @@ const eye=$('eye'), e=eye.getContext('2d'), pic=new Image();
 let n=0, timer, from=null, start=0;
 pic.onload=()=>show();
 pic.src='eye.png';
+const off=document.createElement('canvas');off.width=1270;off.height=360;let fade;
 function show(){
   if(!pic.width)return;
   const k=Math.max(eye.width/pic.width,eye.height/pic.height),w=pic.width*k,h=pic.height*k;
-  e.save();e.filter=n<0?'none':FX[n][1];
-  e.drawImage(pic,(eye.width-w)/2,(eye.height-h)/2,w,h);
-  e.filter='none';FX[n]?.[2]?.(e,[0,0,eye.width,eye.height]);e.restore();
+  const o=off.getContext('2d');
+  o.save();o.filter=n<0?'none':FX[n][1];
+  o.drawImage(pic,(eye.width-w)/2,(eye.height-h)/2,w,h);
+  o.filter='none';FX[n]?.[2]?.(o,[0,0,eye.width,eye.height]);o.restore();
+  cancelAnimationFrame(fade);let t=0;
+  (function mix(){e.globalAlpha=++t<14?.25:1;e.drawImage(off,0,0);if(t<14)fade=requestAnimationFrame(mix)})();
 }
 const step=()=>{n=(n+1)%FX.length;show()};
-const cycle=()=>{clearInterval(timer);timer=setInterval(step,700)};
+const cycle=()=>{clearInterval(timer);timer=setInterval(step,1100)};
 const home=$('home'), cur=$('cursor');
 home.onpointerdown=ev=>{
   clearInterval(timer);from=[ev.clientX,ev.clientY];start=n;
@@ -223,9 +259,9 @@ $('skip').onclick=ev=>{if(ev.detail===0)enter()}; // keyboard
 const say=t=>$('status').textContent=t;
 async function enter(){
   const me=++run;from=null;clearInterval(timer);
-  home.hidden=true;$('app').hidden=false;
+  document.body.classList.add('in');
   fx=Math.max(n,0);bag=[];$('name').textContent=FX[fx][0].toUpperCase();
-  x.clearRect(0,0,c.width,c.height);say('Starting camera…');
+  x.clearRect(0,0,c.width,c.height);say('Starting camera…');$('load').classList.add('on');
   try{
     const stream=await navigator.mediaDevices.getUserMedia({video:{width:1280,height:720,facingMode:'user'}});
     if(me!==run)return stream.getTracks().forEach(t=>t.stop());
@@ -241,16 +277,30 @@ async function enter(){
     }
     if(me!==run)return;
     cancelAnimationFrame(raf);pinched={};history=[];last=-1;
-    say('Ready. Make an L, then pinch.');loop();
-  }catch(err){say('Camera or tracking failed. Allow the camera, check your internet, then go Home and try again.')}
+    say('Ready. Make an L, then pinch.');$('load').classList.remove('on');loop();
+  }catch(err){$('load').classList.remove('on');say('Camera or tracking failed. Allow the camera, check your internet, then go Home and try again.')}
 }
 $('back').onclick=()=>{
   run++;cancelAnimationFrame(raf);v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;
-  $('app').hidden=true;home.hidden=false;$('prog').style.width=0;cycle();
+  document.body.classList.remove('in');$('preview').close();$('prog').style.width=0;cycle();
 };
 c.onclick=next;
 $('clear').onclick=()=>pins=[];
-$('shot').onclick=()=>{const a=document.createElement('a');a.download='fingerture.png';a.href=c.toDataURL();a.click()};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+$('timer').onclick=()=>{delay={3:5,5:10,10:0,0:3}[delay];$('timer').textContent=delay?'Timer: '+delay+'s':'Timer: off'};
+$('shot').onclick=async()=>{
+  if(shooting||!v.srcObject||!model)return;
+  const me=run;shooting=true;$('shot').classList.add('busy');
+  for(let i=delay;i>0&&me===run;i--){pop($('count'),i);await wait(1000)}
+  if(me===run){
+    await wait(80); // let one clean frame draw
+    const url=c.toDataURL();
+    pop($('flash'),'');$('photo').src=url;$('dl').href=url;
+    await wait(250);if(me===run)$('preview').showModal();
+  }
+  shooting=false;$('shot').classList.remove('busy');
+};
+$('retake').onclick=()=>$('preview').close();
 $('support').href=SUPPORT_LINK;
 cycle();
 </script></body></html>
