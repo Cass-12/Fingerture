@@ -1,306 +1,2585 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fingerture</title>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:ital,wght@0,700;1,800&family=Rubik+Glitch&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden}
-body{background:#111 url("bg.jpg") center/cover;color:#eef0f3;font:700 clamp(12px,1.5vw,24px) Inter,Helvetica,Arial,sans-serif}
-section{position:fixed;inset:0}
-[hidden]{display:none!important}
-.card{position:absolute;left:3.3%;right:3.3%;top:15.5%;height:76%;border:max(2px,.3vw) solid #eef0f3;border-radius:2.4vw;overflow:hidden}
-h2{position:absolute;top:7%;width:100%;text-align:center;font:italic 800 clamp(18px,2.4vw,40px) Inter,sans-serif;letter-spacing:-.06em}
-#home{touch-action:none;user-select:none;cursor:none}
-#eye{position:absolute;left:0;top:39%;width:100%;height:61%;border-radius:2.4vw 2.4vw 0 0}
-.title{position:absolute;left:11.4%;width:77.5%;top:5%;height:40%;overflow:visible}
-text{font-family:Anton,Impact,sans-serif;fill:#eef0f3}
-#line{position:absolute;left:0;right:0;top:84%;border-top:max(2px,.3vw) solid #eef0f3}
-#prog{position:absolute;left:0;top:84%;height:max(5px,.6vw);width:0;background:#b6ff00}
-.bl,.br{position:absolute;bottom:5.5%}.bl{left:3.3%}.br{right:3%}
-#cursor{position:fixed;width:clamp(44px,6.5vw,110px);left:83%;top:40%;pointer-events:none;transform:translate(-62%,-6%)}
-h1{position:absolute;left:50%;top:1%;transform:translateX(-50%);font:400 min(8vw,12.5vh)/1.1 Anton,Impact,sans-serif;letter-spacing:-.02em}
-button,a{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-transform:uppercase;text-decoration:none}
-button:focus-visible,a:focus-visible{outline:2px solid #b6ff00}
-.top{position:absolute;top:8.5%}
-#back{left:3%;display:flex;align-items:center;gap:1.2vw}#back img{width:4.5vw;min-width:32px}
-#c{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:pointer}
-.hud{position:absolute;text-shadow:0 0 6px #000,0 0 2px #000;font-size:.85em}
-#st{right:2%;top:5%;width:20%}
-#fxl{left:2.4%;bottom:5%;display:grid;gap:4px;justify-items:start}
-#shot{position:absolute;left:50%;bottom:5%;translate:-50%;width:clamp(44px,4.2vw,72px);aspect-ratio:1;border-radius:50%;background:#fff;border:2px solid #555;box-shadow:0 0 0 2px #fff}
-#clear{position:absolute;right:2.4%;bottom:5%}
-section{transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1),visibility .7s}
-#app{opacity:0;visibility:hidden;transform:scale(1.04)}
-.in #app{opacity:1;visibility:visible;transform:none}
-.in #home{opacity:0;visibility:hidden;transform:scale(.96)}
-#home h2,#home .card{animation:up .9s cubic-bezier(.2,.8,.2,1) both}#home .card{animation-delay:.12s}
-@keyframes up{from{opacity:0;translate:0 24px}}
-.card{background:#0006;box-shadow:0 24px 60px #0008}
-#prog{background:#fff;height:max(3px,.3vw)}
-button,a{transition:opacity .2s,scale .2s}button:hover,a:hover{opacity:.65}
-#shot:hover{opacity:1;scale:1.08}#shot:active{scale:.92}#shot.busy{opacity:.4}
-#timer{right:2.4%;bottom:12%}
-#toast,#count{position:absolute;left:50%;translate:-50%;pointer-events:none;opacity:0;text-transform:uppercase;text-shadow:0 2px 20px #000}
-#toast{top:6%;font:400 clamp(20px,3vw,44px) Anton,sans-serif;letter-spacing:.04em}
-#count{top:50%;margin-top:-.6em;font:400 min(30vh,30vw)/1.2 Anton,sans-serif}
-#toast.pop{animation:toast 1.2s both}#count.pop{animation:count 1s both}
-@keyframes toast{15%,70%{opacity:1}from{opacity:0;transform:translateY(8px)}to{opacity:0}}
-@keyframes count{from{opacity:0;transform:scale(1.4)}20%,70%{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.85)}}
-#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#flash.pop{animation:flash .6s}
-@keyframes flash{from{opacity:1}}
-#load{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border:3px solid #fff3;border-top-color:#fff;border-radius:50%;opacity:0;animation:spin .8s linear infinite}#load.on{opacity:1}
-@keyframes spin{to{rotate:360deg}}
-dialog{margin:auto;width:min(880px,92vw);padding:14px;background:#111;color:#eef0f3;border:2px solid #eef0f3;border-radius:20px}
-dialog[open]{animation:up .4s both}dialog::backdrop{background:#000c;backdrop-filter:blur(8px)}
-dialog img{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:10px}
-dialog div{display:flex;justify-content:flex-end;align-items:center;gap:20px;padding-top:14px}
-#dl{background:#eef0f3;color:#111;padding:10px 22px;border-radius:99px}
-@media(pointer:coarse){#cursor{display:none}#home{cursor:auto}}
-@media(max-aspect-ratio:1/1){.top.br{display:none}#st{width:45%}#clear{bottom:3%}#fxl{bottom:14%}#timer{bottom:9%}}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}#load{animation-duration:.8s!important}}
-</style></head><body>
 
-<section id="home">
-  <h2>WELCOME&nbsp; TO</h2>
-  <div class="card">
-    <canvas id="eye" width="1270" height="360"></canvas>
-    <svg class="title" viewBox="0 0 1000 250" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Fingerture"><text x="0" y="248" font-size="285" textLength="1000" lengthAdjust="spacingAndGlyphs">FINGERTURE</text></svg>
-    <div id="line"></div><div id="prog"></div>
-    <button class="bl" id="skip">Drag to continue</button><span class="br">BY CASS</span>
-  </div>
-  <img id="cursor" alt="" src="hand-point.png">
-</section>
+<!DOCTYPE html>
+<html lang="en">
 
-<section id="app">
-  <button class="top" id="back"><img alt="" src="hand-home.png">Home</button>
-  <h1>FINGERTURE</h1>
-  <span class="top br" style="bottom:auto">JUST TAP TO SWITCH</span>
-  <div class="card">
-    <canvas id="c" width="1280" height="720"></canvas>
-    <div class="hud" id="st" role="status">STATUS:<br><span id="status"></span></div>
-    <div class="hud" id="fxl"><span>CURRENT FX: <span id="name"></span></span><a id="support" href="https://github.com/Cass-12" target="_blank" rel="noopener">Support the creator</a></div>
-    <div id="toast" aria-live="polite"></div><div id="count" aria-live="assertive"></div><div id="flash"></div><div id="load"></div>
-    <button id="shot" aria-label="Take photo"></button>
-    <button class="hud" id="timer">Timer: 3s</button>
-    <button class="hud" id="clear">Clear frames</button>
-  </div>
-</section>
+<head>
+  <!--DOCUMENT SETUP-->
 
-<dialog id="preview" aria-label="Your photo"><img id="photo" alt="Your captured photo"><div><button id="retake">Retake</button><a id="dl" download="fingerture.png">Save photo</a></div></dialog>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<script type="module">
-const SUPPORT_LINK='https://github.com/Cass-12';
-const $=id=>document.getElementById(id), c=$('c'), x=c.getContext('2d'), v=document.createElement('video');
-v.muted=v.playsInline=true;
-const G='#b6ff00',P='#ff2bd6',B='#00e5ff';
-const tmp=(w,h)=>Object.assign(document.createElement('canvas'),{width:Math.max(1,w),height:Math.max(1,h)});
-function cut(g,[a,b,w,h]){const t=tmp(w,h);t.getContext('2d').drawImage(g.canvas,a,b,w,h,0,0,w,h);return t}
-function split(g,r){
-  const src=cut(g,r),[a,b]=r;
-  g.fillStyle='#000';g.fillRect(...r);g.globalCompositeOperation='lighter';
-  [['#f00',-16],['#0f0',0],['#00f',16]].forEach(([col,dx])=>{
-    const t=tmp(src.width,src.height),q=t.getContext('2d');
-    q.drawImage(src,0,0);q.globalCompositeOperation='multiply';q.fillStyle=col;q.fillRect(0,0,t.width,t.height);
-    g.drawImage(t,a+dx,b);
-  });
-}
-function pixel(g,r){
-  const t=tmp(Math.ceil(r[2]/16),Math.ceil(r[3]/16));
-  t.getContext('2d').drawImage(cut(g,r),0,0,t.width,t.height);
-  g.imageSmoothingEnabled=false;g.drawImage(t,...r);
-}
-function glitch(g,r){
-  const src=cut(g,r),[a,b,w,h]=r;
-  for(let i=0;i<12;i++){
-    const y=Math.random()*h,s=4+Math.random()*h/12;
-    g.drawImage(src,0,y,w,s,a+(Math.random()-.5)*90,b+y,w,s);
-    if(i%4==0){g.fillStyle=i?'#ff2bd699':'#00e5ff99';g.fillRect(a,b+y,w,3)}
-  }
-}
-function mirror(g,r){
-  const src=cut(g,r),[a,b,w,h]=r;
-  g.translate(a+w,b);g.scale(-1,1);g.drawImage(src,0,0,w/2,h,0,0,w/2,h);
-}
-function holo(g,[a,b,w,h]){
-  const k=g.createLinearGradient(a,b,a+w,b+h);
-  ['#ff2bd6','#00e5ff','#b6ff00','#ffe600','#8a2bff','#ff2bd6'].forEach((col,i)=>k.addColorStop(i/5,col));
-  g.globalCompositeOperation='overlay';g.fillStyle=k;g.fillRect(a,b,w,h);g.fillRect(a,b,w,h);
-}
-function trail(g,r){
-  const src=cut(g,r),[a,b,w,h]=r;
-  g.globalAlpha=.3;
-  for(let i=1;i<7;i++)g.drawImage(src,a-i*w*.03,b-i*h*.01,w*(1+i*.06),h*(1+i*.02));
-}
-const FX=[['acid','grayscale(1) sepia(1) hue-rotate(35deg) saturate(6) contrast(1.4)'],['flash','brightness(1.5) contrast(1.6) saturate(.7)'],['neon noir','saturate(3) hue-rotate(250deg) contrast(1.3)'],['xerox','grayscale(1) contrast(3)'],['rgb split','contrast(1.2)',split],['pixel trash','saturate(2)',pixel],['glitch','saturate(2) contrast(1.3)',glitch],['mirror','contrast(1.2)',mirror],['holo','grayscale(1) contrast(1.4)',holo],['blur trail','brightness(1.1) saturate(1.6)',trail]];
-function render(g,r,i){video(g,FX[i][1]);g.save();FX[i][2]?.(g,r);g.restore()}
-const TOUCH=.23, HOLD=100; // smaller gap or longer hold = less sensitive
-let fx=0, pins=[], history=[], pinched={}, flash=0, live=null, model, last=-1;
+  <title>Fingerture</title>
 
-function video(g,filter){
-  g.save();g.translate(c.width,0);g.scale(-1,1);g.filter=filter;
-  g.drawImage(v,0,0,c.width,c.height);g.restore();
-}
-function frame(r,photo,n){
-  const [a,b,w,h]=r, l=Math.min(36,w/4,h/4);
-  x.save();
-  if(photo){x.shadowColor='#000a';x.shadowBlur=24;x.drawImage(photo,a,b,w,h);x.shadowBlur=0}
-  else{x.beginPath();x.rect(a,b,w,h);x.clip();render(x,r,fx)}
-  x.restore();x.save();
-  x.strokeStyle='#eef0f3';x.lineWidth=2;x.strokeRect(a,b,w,h);
-  x.lineWidth=7;x.lineCap='square';
-  for(const [cx,cy,dx,dy] of [[a,b,1,1],[a+w,b,-1,1],[a,b+h,1,-1],[a+w,b+h,-1,-1]]){
-    x.beginPath();x.moveTo(cx+dx*l,cy);x.lineTo(cx,cy);x.lineTo(cx,cy+dy*l);x.stroke();
-  }
-  x.restore();
-}
-function pin(now){
-  const old=history.filter(h=>now-h.t>180).pop();
-  if(!old||now-old.t>1200)return;
-  const [a,b,w,h]=old.r, o=tmp(c.width,c.height);
-  render(o.getContext('2d'),old.r,fx);
-  const photo=cut(o.getContext('2d'),old.r);
-  pins.push({r:old.r,photo});
-  if(pins.length>8)pins.shift();
-  history=[];flash=1;
-}
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23000' d='M50 88 12 51C-8 31 5 5 27 5c11 0 19 6 23 15C54 11 62 5 73 5c22 0 35 26 15 46Z'/%3E%3C/svg%3E"
+  >
 
-let raf, bag=[], run=0, seenAt=0, shooting=false, delay=3;
-function next(){ // shuffle: every effect once before any repeats
-  if(!bag.length)bag=FX.map((_,i)=>i).filter(i=>i!==fx).sort(()=>Math.random()-.5);
-  fx=bag.pop();$('name').textContent=FX[fx][0].toUpperCase();
-  pop($('toast'),FX[fx][0]);
-}
-function pop(el,text){el.textContent=text;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
-function loop(){
-  raf=requestAnimationFrame(loop);
-  if(v.readyState<2||v.currentTime===last)return;
-  last=v.currentTime;
-  const now=performance.now(), res=model.detectForVideo(v,now);
-  video(x,'brightness(.6) contrast(1.25) saturate(.6)');
-  pins.forEach((p,i)=>frame(p.r,p.photo,i+1));
-  const pts=[];let open=true, fire=false;
-  const seen={};
-  res.landmarks.forEach((l,i)=>{
-    const q=k=>[(1-l[k].x)*c.width,l[k].y*c.height];
-    const d=(m,n)=>Math.hypot(q(m)[0]-q(n)[0],q(m)[1]-q(n)[1]);
-    const ratio=d(4,8)/d(0,9), id=res.handedness[i][0].categoryName;
-    // 0 = ready, a time = touch started, -1 = already pinned
-    let t=pinched[id];
-    if(ratio>.4)t=0;
-    else if(t===0&&ratio<TOUCH)t=now;
-    else if(t>0){
-      if(ratio>TOUCH+.07)t=0;
-      else if(now-t>HOLD){fire=true;t=-1}
+  <!-- GOOGLE FONTS -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:ital,wght@0,700;1,800&family=Rubik+Glitch&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- CSS NA-->
+
+  <style>
+
+    /* -----------------------------------------
+       1. GLOBAL SETTINGS
+    ----------------------------------------- */
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
     }
-    seen[id]=t;
-    if(ratio<.65)open=false;
-    pts.push(q(4),q(8));
-    if(!shooting){
-      x.save();x.strokeStyle='#ffffffaa';x.lineWidth=2;
-      x.beginPath();x.moveTo(...q(4));[3,2,5,6,7,8].forEach(k=>x.lineTo(...q(k)));x.stroke();
-      x.fillStyle='#fff';[4,8].forEach(k=>{x.beginPath();x.arc(...q(k),7,0,7);x.fill()});
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      background: #111 url("bg.jpg") center / cover;
+      color: #eef0f3;
+
+      font: 700 clamp(12px, 1.5vw, 24px)
+        Inter, Helvetica, Arial, sans-serif;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+
+    /* -----------------------------------------
+       2. MAIN SECTIONS
+    ----------------------------------------- */
+
+    section {
+      position: fixed;
+      inset: 0;
+
+      transition:
+        opacity 0.7s,
+        transform 0.7s cubic-bezier(.2, .8, .2, 1),
+        visibility 0.7s;
+    }
+
+    #home {
+      touch-action: none;
+      user-select: none;
+      cursor: none;
+    }
+
+    #app {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.04);
+    }
+
+    .in #app {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+
+    .in #home {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(.96);
+    }
+
+
+    /* -----------------------------------------
+       3. CARD CONTAINERS
+    ----------------------------------------- */
+
+    .card {
+      position: absolute;
+
+      left: 3.3%;
+      right: 3.3%;
+      top: 15.5%;
+
+      height: 76%;
+
+      border: max(2px, .3vw) solid #eef0f3;
+      border-radius: 2.4vw;
+
+      overflow: hidden;
+
+      background: #0006;
+      box-shadow: 0 24px 60px #0008;
+
+      animation: up .9s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    #home .card {
+      animation-delay: .12s;
+    }
+
+
+    /* -----------------------------------------
+       4. TYPOGRAPHY
+    ----------------------------------------- */
+
+    h1 {
+      position: absolute;
+
+      left: 50%;
+      top: 1%;
+
+      transform: translateX(-50%);
+
+      font: 400 min(8vw, 12.5vh) / 1.1
+        Anton, Impact, sans-serif;
+
+      letter-spacing: -.02em;
+    }
+
+    h2 {
+      position: absolute;
+
+      top: 7%;
+      width: 100%;
+
+      text-align: center;
+
+      font: italic 800 clamp(18px, 2.4vw, 40px)
+        Inter, sans-serif;
+
+      letter-spacing: -.06em;
+    }
+
+    text {
+      font-family: Anton, Impact, sans-serif;
+      fill: #eef0f3;
+    }
+
+    button,
+    a {
+      font: inherit;
+      color: inherit;
+
+      background: none;
+      border: 0;
+
+      cursor: pointer;
+
+      text-transform: uppercase;
+      text-decoration: none;
+
+      transition: opacity .2s, scale .2s;
+    }
+
+    button:hover,
+    a:hover {
+      opacity: .65;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid #b6ff00;
+    }
+
+
+    /* -----------------------------------------
+       5. WELCOME SCREEN
+    ----------------------------------------- */
+
+    #eye {
+      position: absolute;
+
+      left: 0;
+      top: 39%;
+
+      width: 100%;
+      height: 61%;
+
+      border-radius: 2.4vw 2.4vw 0 0;
+    }
+
+    .title {
+      position: absolute;
+
+      left: 11.4%;
+      width: 77.5%;
+
+      top: 5%;
+      height: 40%;
+
+      overflow: visible;
+    }
+
+    #line {
+      position: absolute;
+
+      left: 0;
+      right: 0;
+      top: 84%;
+
+      border-top: max(2px, .3vw) solid #eef0f3;
+    }
+
+    #prog {
+      position: absolute;
+
+      left: 0;
+      top: 84%;
+
+      height: max(3px, .3vw);
+      width: 0;
+
+      background: #fff;
+    }
+
+    .bl,
+    .br {
+      position: absolute;
+      bottom: 5.5%;
+    }
+
+    .bl {
+      left: 3.3%;
+    }
+
+    .br {
+      right: 3%;
+    }
+
+    #cursor {
+      position: fixed;
+
+      width: clamp(44px, 6.5vw, 110px);
+
+      left: 83%;
+      top: 40%;
+
+      pointer-events: none;
+
+      transform: translate(-62%, -6%);
+    }
+
+
+    /* -----------------------------------------
+       6. CAMERA SCREEN
+    ----------------------------------------- */
+
+    .top {
+      position: absolute;
+      top: 8.5%;
+    }
+
+    #back {
+      left: 3%;
+
+      display: flex;
+      align-items: center;
+      gap: 1.2vw;
+    }
+
+    #back img {
+      width: 4.5vw;
+      min-width: 32px;
+    }
+
+    #c {
+      position: absolute;
+      inset: 0;
+
+      width: 100%;
+      height: 100%;
+
+      object-fit: cover;
+
+      cursor: pointer;
+    }
+
+
+    /* -----------------------------------------
+       7. CAMERA INTERFACE ELEMENTS
+    ----------------------------------------- */
+
+    .hud {
+      position: absolute;
+
+      font-size: .85em;
+
+      text-shadow:
+        0 0 6px #000,
+        0 0 2px #000;
+    }
+
+    #st {
+      right: 2%;
+      top: 5%;
+      width: 20%;
+    }
+
+    #fxl {
+      left: 2.4%;
+      bottom: 5%;
+
+      display: grid;
+      gap: 4px;
+
+      justify-items: start;
+    }
+
+    #shot {
+      position: absolute;
+
+      left: 50%;
+      bottom: 5%;
+
+      translate: -50%;
+
+      width: clamp(44px, 4.2vw, 72px);
+      aspect-ratio: 1;
+
+      border-radius: 50%;
+
+      background: #fff;
+      border: 2px solid #555;
+
+      box-shadow: 0 0 0 2px #fff;
+    }
+
+    #shot:hover {
+      opacity: 1;
+      scale: 1.08;
+    }
+
+    #shot:active {
+      scale: .92;
+    }
+
+    #shot.busy {
+      opacity: .4;
+    }
+
+    #clear {
+      position: absolute;
+
+      right: 2.4%;
+      bottom: 5%;
+    }
+
+    #timer {
+      right: 2.4%;
+      bottom: 12%;
+    }
+
+
+    /* -----------------------------------------
+       8. NOTIFICATIONS AND LOADING
+    ----------------------------------------- */
+
+    #toast,
+    #count {
+      position: absolute;
+
+      left: 50%;
+      translate: -50%;
+
+      pointer-events: none;
+      opacity: 0;
+
+      text-transform: uppercase;
+      text-shadow: 0 2px 20px #000;
+    }
+
+    #toast {
+      top: 6%;
+
+      font: 400 clamp(20px, 3vw, 44px)
+        Anton, sans-serif;
+
+      letter-spacing: .04em;
+    }
+
+    #count {
+      top: 50%;
+      margin-top: -.6em;
+
+      font: 400 min(30vh, 30vw) / 1.2
+        Anton, sans-serif;
+    }
+
+    #flash {
+      position: absolute;
+      inset: 0;
+
+      background: #fff;
+
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #load {
+      position: absolute;
+
+      left: 50%;
+      top: 50%;
+
+      width: 48px;
+      height: 48px;
+
+      margin: -24px;
+
+      border: 3px solid #fff3;
+      border-top-color: #fff;
+
+      border-radius: 50%;
+
+      opacity: 0;
+
+      animation: spin .8s linear infinite;
+    }
+
+    #load.on {
+      opacity: 1;
+    }
+
+
+    /* -----------------------------------------
+       9. PHOTO PREVIEW
+    ----------------------------------------- */
+
+    dialog {
+      margin: auto;
+
+      width: min(880px, 92vw);
+      padding: 14px;
+
+      background: #111;
+      color: #eef0f3;
+
+      border: 2px solid #eef0f3;
+      border-radius: 20px;
+    }
+
+    dialog[open] {
+      animation: up .4s both;
+    }
+
+    dialog::backdrop {
+      background: #000c;
+      backdrop-filter: blur(8px);
+    }
+
+    dialog img {
+      display: block;
+
+      width: 100%;
+      max-height: 70vh;
+
+      object-fit: contain;
+
+      border-radius: 10px;
+    }
+
+    dialog div {
+      display: flex;
+
+      justify-content: flex-end;
+      align-items: center;
+
+      gap: 20px;
+      padding-top: 14px;
+    }
+
+    #dl {
+      background: #eef0f3;
+      color: #111;
+
+      padding: 10px 22px;
+
+      border-radius: 99px;
+    }
+
+
+    /* -----------------------------------------
+       10. ANIMATIONS
+    ----------------------------------------- */
+
+    @keyframes up {
+      from {
+        opacity: 0;
+        translate: 0 24px;
+      }
+    }
+
+    #home h2 {
+      animation: up .9s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    @keyframes toast {
+      15%, 70% {
+        opacity: 1;
+      }
+
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 0;
+      }
+    }
+
+    @keyframes count {
+      from {
+        opacity: 0;
+        transform: scale(1.4);
+      }
+
+      20%, 70% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      to {
+        opacity: 0;
+        transform: scale(.85);
+      }
+    }
+
+    @keyframes flash {
+      from {
+        opacity: 1;
+      }
+    }
+
+    @keyframes spin {
+      to {
+        rotate: 360deg;
+      }
+    }
+
+    #toast.pop {
+      animation: toast 1.2s both;
+    }
+
+    #count.pop {
+      animation: count 1s both;
+    }
+
+    #flash.pop {
+      animation: flash .6s;
+    }
+
+
+    /* -----------------------------------------
+       11. RESPONSIVE DESIGN
+    ----------------------------------------- */
+
+    @media (pointer: coarse) {
+      #cursor {
+        display: none;
+      }
+
+      #home {
+        cursor: auto;
+      }
+    }
+
+    @media (max-aspect-ratio: 1 / 1) {
+
+      .top.br {
+        display: none;
+      }
+
+      #st {
+        width: 45%;
+      }
+
+      #clear {
+        bottom: 3%;
+      }
+
+      #fxl {
+        bottom: 14%;
+      }
+
+      #timer {
+        bottom: 9%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      * {
+        animation-duration: .01s !important;
+        transition: none !important;
+      }
+
+      #load {
+        animation-duration: .8s !important;
+      }
+    }
+
+  </style>
+</head>
+
+
+<body>
+
+  <!-- =========================================
+       WELCOME SCREEN
+  ========================================== -->
+
+  <section id="home">
+
+    <h2>WELCOME&nbsp; TO</h2>
+
+    <div class="card">
+
+      <!-- Canvas for welcome image effects -->
+      <canvas
+        id="eye"
+        width="1270"
+        height="360"
+      ></canvas>
+
+      <!-- Main website title -->
+      <svg
+        class="title"
+        viewBox="0 0 1000 250"
+        preserveAspectRatio="xMidYMin meet"
+        role="img"
+        aria-label="Fingerture"
+      >
+        <text
+          x="0"
+          y="248"
+          font-size="285"
+          textLength="1000"
+          lengthAdjust="spacingAndGlyphs"
+        >
+          FINGERTURE
+        </text>
+      </svg>
+
+      <!-- Drag progress indicator -->
+      <div id="line"></div>
+      <div id="prog"></div>
+
+      <!-- Welcome screen controls -->
+      <button class="bl" id="skip">
+        Drag to continue
+      </button>
+
+      <span class="br">
+        BY CASS
+      </span>
+
+    </div>
+
+    <!-- Custom mouse cursor -->
+    <img
+      id="cursor"
+      alt=""
+      src="hand-point.png"
+    >
+
+  </section>
+
+
+  <!-- =========================================
+       MAIN CAMERA APPLICATION
+  ========================================== -->
+
+  <section id="app">
+
+    <!-- Home button -->
+    <button class="top" id="back">
+
+      <img
+        alt=""
+        src="hand-home.png"
+      >
+
+      Home
+
+    </button>
+
+    <!-- Page title -->
+    <h1>FINGERTURE</h1>
+
+    <span class="top br" style="bottom:auto">
+      JUST TAP TO SWITCH
+    </span>
+
+
+    <div class="card">
+
+      <!-- Main camera canvas -->
+      <canvas
+        id="c"
+        width="1280"
+        height="720"
+      ></canvas>
+
+
+      <!-- Camera status -->
+      <div
+        class="hud"
+        id="st"
+        role="status"
+      >
+        STATUS:<br>
+        <span id="status"></span>
+      </div>
+
+
+      <!-- Current effect and creator link -->
+      <div class="hud" id="fxl">
+
+        <span>
+          CURRENT FX:
+          <span id="name"></span>
+        </span>
+
+        <a
+          id="support"
+          href="https://github.com/Cass-12"
+          target="_blank"
+          rel="noopener"
+        >
+          Support the creator
+        </a>
+
+      </div>
+
+
+      <!-- Notifications and camera indicators -->
+      <div
+        id="toast"
+        aria-live="polite"
+      ></div>
+
+      <div
+        id="count"
+        aria-live="assertive"
+      ></div>
+
+      <div id="flash"></div>
+      <div id="load"></div>
+
+
+      <!-- Take photo button -->
+      <button
+        id="shot"
+        aria-label="Take photo"
+      ></button>
+
+
+      <!-- Timer and frame controls -->
+      <button
+        class="hud"
+        id="timer"
+      >
+        Timer: 3s
+      </button>
+
+      <button
+        class="hud"
+        id="clear"
+      >
+        Clear frames
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- =========================================
+       PHOTO PREVIEW DIALOG
+  ========================================== -->
+
+  <dialog
+    id="preview"
+    aria-label="Your photo"
+  >
+
+    <img
+      id="photo"
+      alt="Your captured photo"
+    >
+
+    <div>
+
+      <button id="retake">
+        Retake
+      </button>
+
+      <a
+        id="dl"
+        download="fingerture.png"
+      >
+        Save photo
+      </a>
+
+    </div>
+
+  </dialog>
+
+
+  <!-- =========================================
+       JAVASCRIPT
+  ========================================== -->
+
+  <script type="module">
+
+
+    /* =========================================
+       1. INITIAL SETUP
+    ========================================== */
+
+
+    // Creator's GitHub link
+    const SUPPORT_LINK = 'https://github.com/Cass-12';
+
+
+    // Shortcut for selecting HTML elements by ID
+    const $ = id => document.getElementById(id);
+
+
+    // Main camera canvas
+    const c = $('c');
+
+    // Canvas drawing tools
+    const x = c.getContext('2d');
+
+
+    // Create video element for webcam
+    const v = document.createElement('video');
+
+    v.muted = v.playsInline = true;
+
+
+    // Effect colors
+    const G = '#b6ff00';
+    const P = '#ff2bd6';
+    const B = '#00e5ff';
+
+
+
+    /* =========================================
+       2. CANVAS HELPER FUNCTIONS
+    ========================================== */
+
+
+    // Create a temporary canvas
+    function tmp(w, h) {
+
+      return Object.assign(
+        document.createElement('canvas'),
+        {
+          width: Math.max(1, w),
+          height: Math.max(1, h)
+        }
+      );
+
+    }
+
+
+    // Crop a specific region of a canvas
+    function cut(g, [a, b, w, h]) {
+
+      const t = tmp(w, h);
+
+      t.getContext('2d').drawImage(
+        g.canvas,
+        a, b, w, h,
+        0, 0, w, h
+      );
+
+      return t;
+
+    }
+
+
+
+    /* =========================================
+       3. VISUAL EFFECT FUNCTIONS
+    ========================================== */
+
+
+    // EFFECT 1: RGB SPLIT
+    // Separates the image into red, green and blue layers.
+
+    function split(g, r) {
+
+      const src = cut(g, r);
+
+      const [a, b] = r;
+
+      g.fillStyle = '#000';
+      g.fillRect(...r);
+
+      g.globalCompositeOperation = 'lighter';
+
+
+      // Create three differently colored layers
+      [
+        ['#f00', -16],
+        ['#0f0', 0],
+        ['#00f', 16]
+
+      ].forEach(([col, dx]) => {
+
+        const t = tmp(src.width, src.height);
+        const q = t.getContext('2d');
+
+        q.drawImage(src, 0, 0);
+
+        q.globalCompositeOperation = 'multiply';
+
+        q.fillStyle = col;
+        q.fillRect(0, 0, t.width, t.height);
+
+        g.drawImage(t, a + dx, b);
+
+      });
+
+    }
+
+
+
+    // EFFECT 2: PIXEL TRASH
+    // Reduces image resolution to create pixelation.
+
+    function pixel(g, r) {
+
+      const t = tmp(
+        Math.ceil(r[2] / 16),
+        Math.ceil(r[3] / 16)
+      );
+
+      t.getContext('2d').drawImage(
+        cut(g, r),
+        0, 0,
+        t.width,
+        t.height
+      );
+
+      g.imageSmoothingEnabled = false;
+
+      g.drawImage(t, ...r);
+
+    }
+
+
+
+    // EFFECT 3: GLITCH
+    // Randomly shifts horizontal image strips.
+
+    function glitch(g, r) {
+
+      const src = cut(g, r);
+
+      const [a, b, w, h] = r;
+
+
+      for (let i = 0; i < 12; i++) {
+
+        const y = Math.random() * h;
+
+        const s = 4 + Math.random() * h / 12;
+
+
+        // Move a random strip horizontally
+        g.drawImage(
+          src,
+          0, y, w, s,
+          a + (Math.random() - .5) * 90,
+          b + y,
+          w, s
+        );
+
+
+        // Add colored glitch lines
+        if (i % 4 === 0) {
+
+          g.fillStyle = i
+            ? '#ff2bd699'
+            : '#00e5ff99';
+
+          g.fillRect(a, b + y, w, 3);
+
+        }
+
+      }
+
+    }
+
+
+
+    // EFFECT 4: MIRROR
+    // Creates a horizontally mirrored image.
+
+    function mirror(g, r) {
+
+      const src = cut(g, r);
+
+      const [a, b, w, h] = r;
+
+      g.translate(a + w, b);
+
+      g.scale(-1, 1);
+
+      g.drawImage(
+        src,
+        0, 0,
+        w / 2, h,
+        0, 0,
+        w / 2, h
+      );
+
+    }
+
+
+
+    // EFFECT 5: HOLOGRAPHIC
+    // Adds a multicolored holographic gradient.
+
+    function holo(g, [a, b, w, h]) {
+
+      const k = g.createLinearGradient(
+        a, b,
+        a + w, b + h
+      );
+
+
+      // Gradient colors
+      [
+        '#ff2bd6',
+        '#00e5ff',
+        '#b6ff00',
+        '#ffe600',
+        '#8a2bff',
+        '#ff2bd6'
+
+      ].forEach((col, i) => {
+
+        k.addColorStop(i / 5, col);
+
+      });
+
+
+      g.globalCompositeOperation = 'overlay';
+
+      g.fillStyle = k;
+
+      g.fillRect(a, b, w, h);
+      g.fillRect(a, b, w, h);
+
+    }
+
+
+
+    // EFFECT 6: BLUR TRAIL
+    // Creates repeated, slightly displaced images.
+
+    function trail(g, r) {
+
+      const src = cut(g, r);
+
+      const [a, b, w, h] = r;
+
+      g.globalAlpha = .3;
+
+
+      for (let i = 1; i < 7; i++) {
+
+        g.drawImage(
+          src,
+
+          a - i * w * .03,
+          b - i * h * .01,
+
+          w * (1 + i * .06),
+          h * (1 + i * .02)
+        );
+
+      }
+
+    }
+
+
+
+    /* =========================================
+       4. EFFECT DATABASE
+    ========================================== */
+
+
+    // Each effect contains:
+    // [name, CSS filter, optional JavaScript function]
+
+    const FX = [
+
+      [
+        'acid',
+        'grayscale(1) sepia(1) hue-rotate(35deg) saturate(6) contrast(1.4)'
+      ],
+
+      [
+        'flash',
+        'brightness(1.5) contrast(1.6) saturate(.7)'
+      ],
+
+      [
+        'neon noir',
+        'saturate(3) hue-rotate(250deg) contrast(1.3)'
+      ],
+
+      [
+        'xerox',
+        'grayscale(1) contrast(3)'
+      ],
+
+      [
+        'rgb split',
+        'contrast(1.2)',
+        split
+      ],
+
+      [
+        'pixel trash',
+        'saturate(2)',
+        pixel
+      ],
+
+      [
+        'glitch',
+        'saturate(2) contrast(1.3)',
+        glitch
+      ],
+
+      [
+        'mirror',
+        'contrast(1.2)',
+        mirror
+      ],
+
+      [
+        'holo',
+        'grayscale(1) contrast(1.4)',
+        holo
+      ],
+
+      [
+        'blur trail',
+        'brightness(1.1) saturate(1.6)',
+        trail
+      ]
+
+    ];
+
+
+
+    // Draw the webcam image with the selected effect.
+    function render(g, r, i) {
+
+      video(g, FX[i][1]);
+
+      g.save();
+
+      FX[i][2]?.(g, r);
+
+      g.restore();
+
+    }
+
+
+
+    /* =========================================
+       5. HAND TRACKING SETTINGS
+    ========================================== */
+
+
+    // Distance threshold for pinch detection
+    const TOUCH = .23;
+
+
+    // Required pinch duration in milliseconds
+    const HOLD = 100;
+
+
+    // Currently selected visual effect
+    let fx = 0;
+
+
+    // Captured photo frames
+    let pins = [];
+
+
+    // Recent hand position history
+    let history = [];
+
+
+    // Stores pinch states for each hand
+    let pinched = {};
+
+
+    // Camera flash intensity
+    let flash = 0;
+
+
+    // Current live hand frame
+    let live = null;
+
+
+    // MediaPipe tracking model
+    let model;
+
+
+    // Previous video timestamp
+    let last = -1;
+
+
+
+    /* =========================================
+       6. DRAWING THE WEBCAM
+    ========================================== */
+
+
+    function video(g, filter) {
+
+      g.save();
+
+
+      // Mirror the webcam image
+      g.translate(c.width, 0);
+
+      g.scale(-1, 1);
+
+
+      // Apply the selected CSS filter
+      g.filter = filter;
+
+
+      // Draw the video onto the canvas
+      g.drawImage(
+        v,
+        0, 0,
+        c.width,
+        c.height
+      );
+
+
+      g.restore();
+
+    }
+
+
+
+    /* =========================================
+       7. PHOTO FRAME RENDERING
+    ========================================== */
+
+
+    function frame(r, photo, n) {
+
+      const [a, b, w, h] = r;
+
+      const l = Math.min(36, w / 4, h / 4);
+
+
+      x.save();
+
+
+      // Display captured photo or live camera
+      if (photo) {
+
+        x.shadowColor = '#000a';
+        x.shadowBlur = 24;
+
+        x.drawImage(photo, a, b, w, h);
+
+        x.shadowBlur = 0;
+
+      } else {
+
+        x.beginPath();
+
+        x.rect(a, b, w, h);
+
+        x.clip();
+
+        render(x, r, fx);
+
+      }
+
+
       x.restore();
-    }
-  });
-  pinched=seen;
-  let target=null;
-  if(pts.length&&open){
-    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
-    const a=Math.max(0,Math.min(...xs)),b=Math.max(0,Math.min(...ys));
-    const w=Math.min(c.width,Math.max(...xs))-a,h=Math.min(c.height,Math.max(...ys))-b;
-    if(w>60&&h>60)target=[a,b,w,h];
-  }
-  if(target){
-    live=live?live.map((p,i)=>p+(target[i]-p)*.4):target;seenAt=now;
-    history.push({t:now,r:live.map(Math.round)});
-  }else if(pts.length||now-seenAt>200)live=null;
-  history=history.filter(h=>now-h.t<1500);
-  if(fire){pin(now);next()}
-  if(live)frame(live.map(Math.round));
-  if(flash>.02){x.fillStyle=`rgba(255,255,255,${flash})`;x.fillRect(0,0,c.width,c.height);flash*=.7}
-}
 
-// start screen
-const eye=$('eye'), e=eye.getContext('2d'), pic=new Image();
-let n=0, timer, from=null, start=0;
-pic.onload=()=>show();
-pic.src='eye.png';
-const off=document.createElement('canvas');off.width=1270;off.height=360;let fade;
-function show(){
-  if(!pic.width)return;
-  const k=Math.max(eye.width/pic.width,eye.height/pic.height),w=pic.width*k,h=pic.height*k;
-  const o=off.getContext('2d');
-  o.save();o.filter=n<0?'none':FX[n][1];
-  o.drawImage(pic,(eye.width-w)/2,(eye.height-h)/2,w,h);
-  o.filter='none';FX[n]?.[2]?.(o,[0,0,eye.width,eye.height]);o.restore();
-  cancelAnimationFrame(fade);let t=0;
-  (function mix(){e.globalAlpha=++t<14?.25:1;e.drawImage(off,0,0);if(t<14)fade=requestAnimationFrame(mix)})();
-}
-const step=()=>{n=(n+1)%FX.length;show()};
-const cycle=()=>{clearInterval(timer);timer=setInterval(step,1100)};
-const home=$('home'), cur=$('cursor');
-home.onpointerdown=ev=>{
-  clearInterval(timer);from=[ev.clientX,ev.clientY];start=n;
-  home.setPointerCapture(ev.pointerId);
-};
-home.onpointermove=ev=>{
-  cur.style.left=ev.clientX+'px';cur.style.top=ev.clientY+'px';
-  if(!from)return;
-  const p=Math.min(1,Math.hypot(ev.clientX-from[0],ev.clientY-from[1])/(innerWidth*.45));
-  $('prog').style.width=p*100+'%';
-  const m=(start+Math.floor(p*6))%FX.length;
-  if(m!==n){n=m;show()}
-  if(p===1)enter();
-};
-home.onpointerup=home.onpointercancel=()=>{from=null;$('prog').style.width=0};
-$('skip').onclick=ev=>{if(ev.detail===0)enter()}; // keyboard
-// camera screen
-const say=t=>$('status').textContent=t;
-async function enter(){
-  const me=++run;from=null;clearInterval(timer);
-  document.body.classList.add('in');
-  fx=Math.max(n,0);bag=[];$('name').textContent=FX[fx][0].toUpperCase();
-  x.clearRect(0,0,c.width,c.height);say('Starting camera…');$('load').classList.add('on');
-  try{
-    const stream=await navigator.mediaDevices.getUserMedia({video:{width:1280,height:720,facingMode:'user'}});
-    if(me!==run)return stream.getTracks().forEach(t=>t.stop());
-    v.srcObject=stream;await v.play();
-    c.width=v.videoWidth;c.height=v.videoHeight;
-    if(!model){
-      say('Loading hand tracking…');
-      const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-      const {FilesetResolver,HandLandmarker}=await import(base+'/vision_bundle.mjs');
-      model=await HandLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(base+'/wasm'),{
-        baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'},
-        runningMode:'VIDEO',numHands:2});
+      x.save();
+
+
+      // Draw outer frame
+      x.strokeStyle = '#eef0f3';
+      x.lineWidth = 2;
+
+      x.strokeRect(a, b, w, h);
+
+
+      // Draw corner markers
+      x.lineWidth = 7;
+      x.lineCap = 'square';
+
+
+      const corners = [
+
+        [a, b, 1, 1],
+        [a + w, b, -1, 1],
+        [a, b + h, 1, -1],
+        [a + w, b + h, -1, -1]
+
+      ];
+
+
+      for (const [cx, cy, dx, dy] of corners) {
+
+        x.beginPath();
+
+        x.moveTo(cx + dx * l, cy);
+
+        x.lineTo(cx, cy);
+
+        x.lineTo(cx, cy + dy * l);
+
+        x.stroke();
+
+      }
+
+
+      x.restore();
+
     }
-    if(me!==run)return;
-    cancelAnimationFrame(raf);pinched={};history=[];last=-1;
-    say('Ready. Make an L, then pinch.');$('load').classList.remove('on');loop();
-  }catch(err){$('load').classList.remove('on');say('Camera or tracking failed. Allow the camera, check your internet, then go Home and try again.')}
-}
-$('back').onclick=()=>{
-  run++;cancelAnimationFrame(raf);v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;
-  document.body.classList.remove('in');$('preview').close();$('prog').style.width=0;cycle();
-};
-c.onclick=next;
-$('clear').onclick=()=>pins=[];
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-$('timer').onclick=()=>{delay={3:5,5:10,10:0,0:3}[delay];$('timer').textContent=delay?'Timer: '+delay+'s':'Timer: off'};
-$('shot').onclick=async()=>{
-  if(shooting||!v.srcObject||!model)return;
-  const me=run;shooting=true;$('shot').classList.add('busy');
-  for(let i=delay;i>0&&me===run;i--){pop($('count'),i);await wait(1000)}
-  if(me===run){
-    await wait(80); // let one clean frame draw
-    const url=c.toDataURL();
-    pop($('flash'),'');$('photo').src=url;$('dl').href=url;
-    await wait(250);if(me===run)$('preview').showModal();
-  }
-  shooting=false;$('shot').classList.remove('busy');
-};
-$('retake').onclick=()=>$('preview').close();
-$('support').href=SUPPORT_LINK;
-cycle();
-</script></body></html>
+
+
+
+    /* =========================================
+       8. CAPTURE HAND POSITION
+    ========================================== */
+
+
+    function pin(now) {
+
+      // Find a recent hand position
+      const old = history
+        .filter(h => now - h.t > 180)
+        .pop();
+
+
+      // Stop if no suitable position exists
+      if (!old || now - old.t > 1200) {
+        return;
+      }
+
+
+      const [a, b, w, h] = old.r;
+
+
+      // Create temporary canvas
+      const o = tmp(c.width, c.height);
+
+
+      // Apply the selected effect
+      render(
+        o.getContext('2d'),
+        old.r,
+        fx
+      );
+
+
+      // Crop the selected region
+      const photo = cut(
+        o.getContext('2d'),
+        old.r
+      );
+
+
+      // Save the captured frame
+      pins.push({
+        r: old.r,
+        photo
+      });
+
+
+      // Keep a maximum of eight frames
+      if (pins.length > 8) {
+        pins.shift();
+      }
+
+
+      // Reset tracking history
+      history = [];
+
+
+      // Trigger camera flash
+      flash = 1;
+
+    }
+
+
+
+    /* =========================================
+       9. CAMERA LOOP VARIABLES
+    ========================================== */
+
+
+    let raf;
+
+    // Remaining visual effects
+    let bag = [];
+
+
+    // Camera session identifier
+    let run = 0;
+
+
+    // Last detected hand timestamp
+    let seenAt = 0;
+
+
+    // Prevent simultaneous photo captures
+    let shooting = false;
+
+
+    // Default photo countdown
+    let delay = 3;
+
+
+
+    /* =========================================
+       10. SWITCH VISUAL EFFECTS
+    ========================================== */
+
+
+    function next() {
+
+      // Shuffle effects when the list is empty
+      if (!bag.length) {
+
+        bag = FX
+          .map((_, i) => i)
+
+          .filter(i => i !== fx)
+
+          .sort(() => Math.random() - .5);
+
+      }
+
+
+      // Select the next effect
+      fx = bag.pop();
+
+
+      // Update current effect label
+      $('name').textContent =
+        FX[fx][0].toUpperCase();
+
+
+      // Display effect notification
+      pop(
+        $('toast'),
+        FX[fx][0]
+      );
+
+    }
+
+
+
+    /* =========================================
+       11. DISPLAY TEMPORARY NOTIFICATIONS
+    ========================================== */
+
+
+    function pop(el, text) {
+
+      el.textContent = text;
+
+      el.classList.remove('pop');
+
+
+      // Restart the CSS animation
+      void el.offsetWidth;
+
+
+      el.classList.add('pop');
+
+    }
+
+
+
+    /* =========================================
+       12. MAIN HAND TRACKING LOOP
+    ========================================== */
+
+
+    function loop() {
+
+      // Continue animation loop
+      raf = requestAnimationFrame(loop);
+
+
+      // Wait until video is ready
+      if (
+        v.readyState < 2 ||
+        v.currentTime === last
+      ) {
+        return;
+      }
+
+
+      last = v.currentTime;
+
+
+      // Current frame timestamp
+      const now = performance.now();
+
+
+      // Detect hands using MediaPipe
+      const res = model.detectForVideo(v, now);
+
+
+      // Draw camera background
+      video(
+        x,
+        'brightness(.6) contrast(1.25) saturate(.6)'
+      );
+
+
+      // Draw previously captured frames
+      pins.forEach((p, i) => {
+        frame(p.r, p.photo, i + 1);
+      });
+
+
+      // Tracking variables
+      const pts = [];
+
+      let open = true;
+      let fire = false;
+
+      const seen = {};
+
+
+      // Process each detected hand
+      res.landmarks.forEach((l, i) => {
+
+
+        /* -------------------------------------
+           CONVERT HAND COORDINATES
+        -------------------------------------- */
+
+
+        const q = k => [
+
+          (1 - l[k].x) * c.width,
+
+          l[k].y * c.height
+
+        ];
+
+
+        /* -------------------------------------
+           CALCULATE DISTANCE BETWEEN FINGERS
+        -------------------------------------- */
+
+
+        const d = (m, n) => Math.hypot(
+
+          q(m)[0] - q(n)[0],
+
+          q(m)[1] - q(n)[1]
+
+        );
+
+
+        // Ratio between thumb-index distance
+        // and wrist-middle finger base distance
+        const ratio = d(4, 8) / d(0, 9);
+
+
+        // Identify which hand is detected
+        const id =
+          res.handedness[i][0].categoryName;
+
+
+        /* -------------------------------------
+           PINCH GESTURE DETECTION
+        -------------------------------------- */
+
+
+        let t = pinched[id];
+
+
+        // Fingers are separated
+        if (ratio > .4) {
+
+          t = 0;
+
+        }
+
+        // Pinch begins
+        else if (t === 0 && ratio < TOUCH) {
+
+          t = now;
+
+        }
+
+        // Pinch is being held
+        else if (t > 0) {
+
+          // Cancel if fingers separate
+          if (ratio > TOUCH + .07) {
+
+            t = 0;
+
+          }
+
+          // Trigger when held long enough
+          else if (now - t > HOLD) {
+
+            fire = true;
+
+            t = -1;
+
+          }
+
+        }
+
+
+        // Save current hand state
+        seen[id] = t;
+
+
+        // Determine whether hand is open
+        if (ratio < .65) {
+          open = false;
+        }
+
+
+        // Save thumb and index positions
+        pts.push(
+          q(4),
+          q(8)
+        );
+
+
+        /* -------------------------------------
+           DRAW HAND GUIDE
+        -------------------------------------- */
+
+
+        if (!shooting) {
+
+          x.save();
+
+          x.strokeStyle = '#ffffffaa';
+          x.lineWidth = 2;
+
+          x.beginPath();
+
+          x.moveTo(...q(4));
+
+
+          [3, 2, 5, 6, 7, 8].forEach(k => {
+
+            x.lineTo(...q(k));
+
+          });
+
+
+          x.stroke();
+
+
+          // Draw fingertip indicators
+          x.fillStyle = '#fff';
+
+
+          [4, 8].forEach(k => {
+
+            x.beginPath();
+
+            x.arc(
+              ...q(k),
+              7,
+              0,
+              7
+            );
+
+            x.fill();
+
+          });
+
+
+          x.restore();
+
+        }
+
+      });
+
+
+
+      /* -------------------------------------
+         UPDATE PINCH STATES
+      -------------------------------------- */
+
+
+      pinched = seen;
+
+
+      /* -------------------------------------
+         CALCULATE FRAME POSITION
+      -------------------------------------- */
+
+
+      let target = null;
+
+
+      if (pts.length && open) {
+
+        const xs = pts.map(p => p[0]);
+        const ys = pts.map(p => p[1]);
+
+
+        const a = Math.max(
+          0,
+          Math.min(...xs)
+        );
+
+        const b = Math.max(
+          0,
+          Math.min(...ys)
+        );
+
+
+        const w = Math.min(
+          c.width,
+          Math.max(...xs)
+        ) - a;
+
+        const h = Math.min(
+          c.height,
+          Math.max(...ys)
+        ) - b;
+
+
+        // Ignore frames that are too small
+        if (w > 60 && h > 60) {
+
+          target = [a, b, w, h];
+
+        }
+
+      }
+
+
+      /* -------------------------------------
+         SMOOTH HAND MOVEMENT
+      -------------------------------------- */
+
+
+      if (target) {
+
+        live = live
+
+          ? live.map((p, i) =>
+              p + (target[i] - p) * .4
+            )
+
+          : target;
+
+
+        seenAt = now;
+
+
+        // Save recent frame positions
+        history.push({
+
+          t: now,
+
+          r: live.map(Math.round)
+
+        });
+
+      }
+
+      else if (pts.length || now - seenAt > 200) {
+
+        live = null;
+
+      }
+
+
+      // Keep only recent tracking history
+      history = history.filter(
+        h => now - h.t < 1500
+      );
+
+
+      /* -------------------------------------
+         PINCH ACTION
+      -------------------------------------- */
+
+
+      if (fire) {
+
+        pin(now);
+
+        next();
+
+      }
+
+
+      /* -------------------------------------
+         DRAW LIVE FRAME
+      -------------------------------------- */
+
+
+      if (live) {
+
+        frame(live.map(Math.round));
+
+      }
+
+
+      /* -------------------------------------
+         CAMERA FLASH
+      -------------------------------------- */
+
+
+      if (flash > .02) {
+
+        x.fillStyle =
+          `rgba(255,255,255,${flash})`;
+
+        x.fillRect(
+          0, 0,
+          c.width,
+          c.height
+        );
+
+        flash *= .7;
+
+      }
+
+    }
+
+
+
+    /* =========================================
+       13. WELCOME SCREEN ANIMATION
+    ========================================== */
+
+
+    const eye = $('eye');
+
+    const e = eye.getContext('2d');
+
+
+    // Welcome screen image
+    const pic = new Image();
+
+
+    let n = 0;
+
+    let timer;
+
+    let from = null;
+
+    let start = 0;
+
+
+    // Show image when loaded
+    pic.onload = () => show();
+
+    pic.src = 'eye.png';
+
+
+    // Temporary canvas for image effects
+    const off = document.createElement('canvas');
+
+    off.width = 1270;
+    off.height = 360;
+
+
+    let fade;
+
+
+
+    /* =========================================
+       14. DISPLAY WELCOME SCREEN IMAGE
+    ========================================== */
+
+
+    function show() {
+
+      if (!pic.width) {
+        return;
+      }
+
+
+      // Calculate image scaling
+      const k = Math.max(
+
+        eye.width / pic.width,
+
+        eye.height / pic.height
+
+      );
+
+
+      const w = pic.width * k;
+      const h = pic.height * k;
+
+
+      const o = off.getContext('2d');
+
+
+      o.save();
+
+
+      // Apply current visual filter
+      o.filter = n < 0
+        ? 'none'
+        : FX[n][1];
+
+
+      // Draw centered image
+      o.drawImage(
+
+        pic,
+
+        (eye.width - w) / 2,
+
+        (eye.height - h) / 2,
+
+        w,
+        h
+
+      );
+
+
+      o.filter = 'none';
+
+
+      // Apply custom effect if available
+      FX[n]?.[2]?.(
+        o,
+        [0, 0, eye.width, eye.height]
+      );
+
+
+      o.restore();
+
+
+      // Cancel previous fade animation
+      cancelAnimationFrame(fade);
+
+
+      let t = 0;
+
+
+      // Gradually display new effect
+      (function mix() {
+
+        e.globalAlpha = ++t < 14
+          ? .25
+          : 1;
+
+        e.drawImage(off, 0, 0);
+
+
+        if (t < 14) {
+
+          fade = requestAnimationFrame(mix);
+
+        }
+
+      })();
+
+    }
+
+
+
+    /* =========================================
+       15. AUTOMATIC EFFECT CYCLING
+    ========================================== */
+
+
+    // Move to next welcome screen effect
+    const step = () => {
+
+      n = (n + 1) % FX.length;
+
+      show();
+
+    };
+
+
+    // Automatically change effect every 1.1 seconds
+    const cycle = () => {
+
+      clearInterval(timer);
+
+      timer = setInterval(step, 1100);
+
+    };
+
+
+
+    /* =========================================
+       16. DRAG TO ENTER INTERACTION
+    ========================================== */
+
+
+    const home = $('home');
+
+    const cur = $('cursor');
+
+
+    // When user starts dragging
+    home.onpointerdown = ev => {
+
+      clearInterval(timer);
+
+
+      // Save starting pointer position
+      from = [
+        ev.clientX,
+        ev.clientY
+      ];
+
+
+      // Save starting effect
+      start = n;
+
+
+      // Keep tracking pointer outside element
+      home.setPointerCapture(ev.pointerId);
+
+    };
+
+
+
+    // When user moves pointer
+    home.onpointermove = ev => {
+
+
+      // Update custom hand cursor
+      cur.style.left = ev.clientX + 'px';
+
+      cur.style.top = ev.clientY + 'px';
+
+
+      if (!from) {
+        return;
+      }
+
+
+      // Calculate drag progress
+      const p = Math.min(
+
+        1,
+
+        Math.hypot(
+
+          ev.clientX - from[0],
+
+          ev.clientY - from[1]
+
+        ) / (innerWidth * .45)
+
+      );
+
+
+      // Update progress bar
+      $('prog').style.width =
+        p * 100 + '%';
+
+
+      // Change effects as user drags
+      const m = (
+        start + Math.floor(p * 6)
+      ) % FX.length;
+
+
+      if (m !== n) {
+
+        n = m;
+
+        show();
+
+      }
+
+
+      // Enter camera application at 100%
+      if (p === 1) {
+
+        enter();
+
+      }
+
+    };
+
+
+
+    // Reset drag interaction
+    home.onpointerup = home.onpointercancel = () => {
+
+      from = null;
+
+      $('prog').style.width = 0;
+
+    };
+
+
+
+    // Skip button also works with mouse and keyboard
+    $('skip').onclick = () => enter();
+
+
+
+    /* =========================================
+       17. CAMERA INITIALIZATION
+    ========================================== */
+
+
+    // Update camera status text
+    const say = t => {
+
+      $('status').textContent = t;
+
+    };
+
+
+
+    // Enter the camera application
+    async function enter() {
+
+      const me = ++run;
+
+
+      from = null;
+
+      clearInterval(timer);
+
+
+      // Switch to camera screen
+      document.body.classList.add('in');
+
+
+      // Set initial effect
+      fx = Math.max(n, 0);
+
+      bag = [];
+
+
+      $('name').textContent =
+        FX[fx][0].toUpperCase();
+
+
+      // Clear camera canvas
+      x.clearRect(
+        0, 0,
+        c.width,
+        c.height
+      );
+
+
+      say('Starting camera…');
+
+      $('load').classList.add('on');
+
+
+      try {
+
+
+        /* -------------------------------------
+           REQUEST WEBCAM ACCESS
+        -------------------------------------- */
+
+
+        const stream =
+          await navigator.mediaDevices.getUserMedia({
+
+            video: {
+
+              width: 1280,
+
+              height: 720,
+
+              facingMode: 'user'
+
+            }
+
+          });
+
+
+        // Stop outdated camera sessions
+        if (me !== run) {
+
+          return stream
+            .getTracks()
+            .forEach(t => t.stop());
+
+        }
+
+
+        // Connect camera stream
+        v.srcObject = stream;
+
+        await v.play();
+
+
+        // Match canvas dimensions to camera
+        c.width = v.videoWidth;
+
+        c.height = v.videoHeight;
+
+
+
+        /* -------------------------------------
+           LOAD MEDIAPIPE
+        -------------------------------------- */
+
+
+        if (!model) {
+
+          say('Loading hand tracking…');
+
+
+          const base =
+            'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+
+
+          // Import MediaPipe library
+          const {
+            FilesetResolver,
+            HandLandmarker
+          } = await import(
+            base + '/vision_bundle.mjs'
+          );
+
+
+          // Initialize hand tracking model
+          model = await HandLandmarker.createFromOptions(
+
+            await FilesetResolver.forVisionTasks(
+              base + '/wasm'
+            ),
+
+            {
+
+              baseOptions: {
+
+                modelAssetPath:
+                  'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'
+
+              },
+
+              runningMode: 'VIDEO',
+
+              numHands: 2
+
+            }
+
+          );
+
+        }
+
+
+        // Check if session is still active
+        if (me !== run) {
+          return;
+        }
+
+
+        // Reset tracking variables
+        cancelAnimationFrame(raf);
+
+        pinched = {};
+
+        history = [];
+
+        last = -1;
+
+
+        say('Ready. Make an L, then pinch.');
+
+        $('load').classList.remove('on');
+
+
+        // Start camera tracking
+        loop();
+
+      }
+
+
+      /* -------------------------------------
+         CAMERA ERROR HANDLING
+      -------------------------------------- */
+
+
+      catch (err) {
+
+        console.error(err);
+
+        $('load').classList.remove('on');
+
+        say(
+          'Camera or tracking failed. Allow the camera, check your internet, then go Home and try again.'
+        );
+
+      }
+
+    }
+
+
+
+    /* =========================================
+       18. RETURN TO HOME SCREEN
+    ========================================== */
+
+
+    $('back').onclick = () => {
+
+      // Invalidate current camera session
+      run++;
+
+
+      // Stop animation loop
+      cancelAnimationFrame(raf);
+
+
+      // Stop webcam tracks
+      v.srcObject?.getTracks().forEach(t => {
+
+        t.stop();
+
+      });
+
+
+      v.srcObject = null;
+
+
+      // Return to welcome screen
+      document.body.classList.remove('in');
+
+
+      // Close photo preview if open
+      $('preview').close();
+
+
+      // Reset progress bar
+      $('prog').style.width = 0;
+
+
+      // Restart welcome animation
+      cycle();
+
+    };
+
+
+
+    /* =========================================
+       19. CAMERA CONTROLS
+    ========================================== */
+
+
+    // Click camera canvas to switch effects
+    c.onclick = next;
+
+
+    // Clear all captured frames
+    $('clear').onclick = () => {
+
+      pins = [];
+
+    };
+
+
+
+    /* =========================================
+       20. COUNTDOWN TIMER
+    ========================================== */
+
+
+    // Reusable delay function
+    const wait = ms => new Promise(resolve => {
+
+      setTimeout(resolve, ms);
+
+    });
+
+
+
+    // Change countdown duration
+    $('timer').onclick = () => {
+
+      delay = {
+
+        3: 5,
+
+        5: 10,
+
+        10: 0,
+
+        0: 3
+
+      }[delay];
+
+
+      // Update timer button text
+      $('timer').textContent = delay
+
+        ? 'Timer: ' + delay + 's'
+
+        : 'Timer: off';
+
+    };
+
+
+
+    /* =========================================
+       21. TAKE PHOTO
+    ========================================== */
+
+
+    $('shot').onclick = async () => {
+
+
+      // Prevent duplicate photo captures
+      if (
+        shooting ||
+        !v.srcObject ||
+        !model
+      ) {
+        return;
+      }
+
+
+      const me = run;
+
+
+      shooting = true;
+
+      $('shot').classList.add('busy');
+
+
+
+      /* -------------------------------------
+         PHOTO COUNTDOWN
+      -------------------------------------- */
+
+
+      for (
+        let i = delay;
+        i > 0 && me === run;
+        i--
+      ) {
+
+        pop($('count'), i);
+
+        await wait(1000);
+
+      }
+
+
+
+      /* -------------------------------------
+         CAPTURE IMAGE
+      -------------------------------------- */
+
+
+      if (me === run) {
+
+
+        // Allow one clean frame to draw
+        await wait(80);
+
+
+        // Convert canvas into image URL
+        const url = c.toDataURL();
+
+
+        // Trigger flash animation
+        pop($('flash'), '');
+
+
+        // Display captured photo
+        $('photo').src = url;
+
+
+        // Set download link
+        $('dl').href = url;
+
+
+        // Wait before showing preview
+        await wait(250);
+
+
+        // Open photo preview
+        if (me === run) {
+
+          $('preview').showModal();
+
+        }
+
+      }
+
+
+
+      // Reset photo button
+      shooting = false;
+
+      $('shot').classList.remove('busy');
+
+    };
+
+
+
+    /* =========================================
+       22. PHOTO PREVIEW CONTROLS
+    ========================================== */
+
+
+    // Close preview to retake photo
+    $('retake').onclick = () => {
+
+      $('preview').close();
+
+    };
+
+
+
+    /* =========================================
+       23. FINAL INITIALIZATION
+    ========================================== */
+
+
+    // Set creator link
+    $('support').href = SUPPORT_LINK;
+
+
+    // Start welcome screen animation
+    cycle();
+
+
+  </script>
+
+</body>
+</html>
+ 
