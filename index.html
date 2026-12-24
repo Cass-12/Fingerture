@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fingerture</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:ital,wght@0,700;1,800&family=Rubik+Glitch&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:#111 url("bg.jpg") center/cover;color:#eef0f3;font:700 clamp(12px,1.5vw,24px) Inter,Helvetica,Arial,sans-serif}
+section{position:fixed;inset:0}
+[hidden]{display:none!important}
+.card{position:absolute;left:3.3%;right:3.3%;top:15.5%;height:76%;border:max(2px,.3vw) solid #eef0f3;border-radius:2.4vw;overflow:hidden}
+h2{position:absolute;top:7%;width:100%;text-align:center;font:italic 800 clamp(18px,2.4vw,40px) Inter,sans-serif;letter-spacing:-.06em}
+#home{touch-action:none;user-select:none;cursor:none}
+#eye{position:absolute;left:0;top:39%;width:100%;height:61%;border-radius:2.4vw 2.4vw 0 0}
+.title{position:absolute;left:11.4%;width:77.5%;top:5%;height:40%;overflow:visible}
+text{font-family:Anton,Impact,sans-serif;fill:#eef0f3}
+#line{position:absolute;left:0;right:0;top:84%;border-top:max(2px,.3vw) solid #eef0f3}
+#prog{position:absolute;left:0;top:84%;height:max(5px,.6vw);width:0;background:#b6ff00}
+.bl,.br{position:absolute;bottom:5.5%}.bl{left:3.3%}.br{right:3%}
+#cursor{position:fixed;width:clamp(44px,6.5vw,110px);left:83%;top:40%;pointer-events:none;transform:translate(-62%,-6%)}
+h1{position:absolute;left:50%;top:1%;transform:translateX(-50%);font:400 min(8vw,12.5vh)/1.1 Anton,Impact,sans-serif;letter-spacing:-.02em}
+button,a{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-transform:uppercase;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:2px solid #b6ff00}
+.top{position:absolute;top:8.5%}
+#back{left:3%;display:flex;align-items:center;gap:1.2vw}#back img{width:4.5vw;min-width:32px}
+#c{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:pointer}
+.hud{position:absolute;text-shadow:0 0 6px #000,0 0 2px #000;font-size:.85em}
+#st{right:2%;top:5%;width:20%}
+#fxl{left:2.4%;bottom:5%;display:grid;gap:4px;justify-items:start}
+#shot{position:absolute;left:50%;bottom:5%;translate:-50%;width:clamp(44px,4.2vw,72px);aspect-ratio:1;border-radius:50%;background:#fff;border:2px solid #555;box-shadow:0 0 0 2px #fff}
+#clear{position:absolute;right:2.4%;bottom:5%}
+</style></head><body>
+
+<section id="home">
+  <h2>WELCOME&nbsp; TO</h2>
+  <div class="card">
+    <canvas id="eye" width="1270" height="360"></canvas>
+    <svg class="title" viewBox="0 0 1000 250" preserveAspectRatio="none" role="img" aria-label="Fingerture"><text x="0" y="248" font-size="285" textLength="1000" lengthAdjust="spacingAndGlyphs">FINGERTURE</text></svg>
+    <div id="line"></div><div id="prog"></div>
+    <button class="bl" id="skip">Drag to continue</button><span class="br">BY CASS</span>
+  </div>
+  <img id="cursor" alt="" src="hand-point.png">
+</section>
+
+<section id="app" hidden>
+  <button class="top" id="back"><img alt="" src="hand-home.png">Home</button>
+  <h1>FINGERTURE</h1>
+  <span class="top br" style="bottom:auto">JUST TAP TO SWITCH</span>
+  <div class="card">
+    <canvas id="c" width="1280" height="720"></canvas>
+    <div class="hud" id="st" role="status">STATUS:<br><span id="status"></span></div>
+    <div class="hud" id="fxl"><span>CURRENT FX: <span id="name"></span></span><a id="support" href="https://github.com/Cass-12" target="_blank" rel="noopener">Support the creator</a></div>
+    <button id="shot" aria-label="Save photo"></button>
+    <button class="hud" id="clear">Clear frames</button>
+  </div>
+</section>
+
+<script type="module">
+const SUPPORT_LINK='https://github.com/Cass-12';
+const $=id=>document.getElementById(id), c=$('c'), x=c.getContext('2d'), v=document.createElement('video');
+v.muted=v.playsInline=true;
+const G='#b6ff00',P='#ff2bd6',B='#00e5ff';
+const tmp=(w,h)=>Object.assign(document.createElement('canvas'),{width:Math.max(1,w),height:Math.max(1,h)});
+function cut(g,[a,b,w,h]){const t=tmp(w,h);t.getContext('2d').drawImage(g.canvas,a,b,w,h,0,0,w,h);return t}
+function split(g,r){
+  const src=cut(g,r),[a,b]=r;
+  g.fillStyle='#000';g.fillRect(...r);g.globalCompositeOperation='lighter';
+  [['#f00',-16],['#0f0',0],['#00f',16]].forEach(([col,dx])=>{
+    const t=tmp(src.width,src.height),q=t.getContext('2d');
+    q.drawImage(src,0,0);q.globalCompositeOperation='multiply';q.fillStyle=col;q.fillRect(0,0,t.width,t.height);
+    g.drawImage(t,a+dx,b);
+  });
+}
+function pixel(g,r){
+  const t=tmp(Math.ceil(r[2]/16),Math.ceil(r[3]/16));
+  t.getContext('2d').drawImage(cut(g,r),0,0,t.width,t.height);
+  g.imageSmoothingEnabled=false;g.drawImage(t,...r);
+}
+function glitch(g,r){
+  const src=cut(g,r),[a,b,w,h]=r;
+  for(let i=0;i<12;i++){
+    const y=Math.random()*h,s=4+Math.random()*h/12;
+    g.drawImage(src,0,y,w,s,a+(Math.random()-.5)*90,b+y,w,s);
+    if(i%4==0){g.fillStyle=i?'#ff2bd699':'#00e5ff99';g.fillRect(a,b+y,w,3)}
+  }
+}
+function mirror(g,r){
+  const src=cut(g,r),[a,b,w,h]=r;
+  g.translate(a+w,b);g.scale(-1,1);g.drawImage(src,0,0,w/2,h,0,0,w/2,h);
+}
+function holo(g,[a,b,w,h]){
+  const k=g.createLinearGradient(a,b,a+w,b+h);
+  ['#ff2bd6','#00e5ff','#b6ff00','#ffe600','#8a2bff','#ff2bd6'].forEach((col,i)=>k.addColorStop(i/5,col));
+  g.globalCompositeOperation='overlay';g.fillStyle=k;g.fillRect(a,b,w,h);g.fillRect(a,b,w,h);
+}
+function trail(g,r){
+  const src=cut(g,r),[a,b,w,h]=r;
+  g.globalAlpha=.3;
+  for(let i=1;i<7;i++)g.drawImage(src,a-i*w*.03,b-i*h*.01,w*(1+i*.06),h*(1+i*.02));
+}
+const FX=[['acid','grayscale(1) sepia(1) hue-rotate(35deg) saturate(6) contrast(1.4)'],['flash','brightness(1.5) contrast(1.6) saturate(.7)'],['neon noir','saturate(3) hue-rotate(250deg) contrast(1.3)'],['xerox','grayscale(1) contrast(3)'],['rgb split','contrast(1.2)',split],['pixel trash','saturate(2)',pixel],['glitch','saturate(2) contrast(1.3)',glitch],['mirror','contrast(1.2)',mirror],['holo','grayscale(1) contrast(1.4)',holo],['blur trail','brightness(1.1) saturate(1.6)',trail]];
+function render(g,r,i){video(g,FX[i][1]);g.save();FX[i][2]?.(g,r);g.restore()}
+const TOUCH=.23, HOLD=100; // smaller gap or longer hold = less sensitive
+let fx=0, pins=[], history=[], pinched={}, flash=0, live=null, model, last=-1;
+
+function video(g,filter){
+  g.save();g.translate(c.width,0);g.scale(-1,1);g.filter=filter;
+  g.drawImage(v,0,0,c.width,c.height);g.restore();
+}
+function frame(r,photo,n){
+  const [a,b,w,h]=r;
+  x.save();
+  if(photo)x.drawImage(photo,a,b,w,h);
+  else{x.beginPath();x.rect(a,b,w,h);x.clip();render(x,r,fx)}
+  x.fillStyle='#0004';
+  for(let y=b;y<b+h;y+=6)x.fillRect(a,y,w,2);
+  x.restore();x.save();
+  const j=()=>(Math.random()-.5)*6;
+  x.lineWidth=3;x.shadowBlur=0;
+  x.strokeStyle=P;x.strokeRect(a-5+j(),b+j(),w,h);
+  x.strokeStyle=B;x.strokeRect(a+5+j(),b+j(),w,h);
+  x.strokeStyle=G;x.lineWidth=6;x.shadowColor=G;x.shadowBlur=30;x.strokeRect(a,b,w,h);
+  x.lineWidth=14;
+  const s=Math.min(40,w/3,h/3);
+  for(const [cx,cy,dx,dy] of [[a,b,1,1],[a+w,b,-1,1],[a,b+h,1,-1],[a+w,b+h,-1,-1]]){
+    x.beginPath();x.moveTo(cx+dx*s,cy);x.lineTo(cx,cy);x.lineTo(cx,cy+dy*s);x.stroke();
+  }
+  x.font='30px "Rubik Glitch",cursive';x.fillStyle=G;
+  x.fillText(n?'✦ kept #'+n:'✦ hold it…',a+4,b>40?b-14:b+34);
+  x.restore();
+}
+function pin(now){
+  const old=history.filter(h=>now-h.t>180).pop();
+  if(!old||now-old.t>1200)return;
+  const [a,b,w,h]=old.r, o=tmp(c.width,c.height);
+  render(o.getContext('2d'),old.r,fx);
+  const photo=cut(o.getContext('2d'),old.r);
+  pins.push({r:old.r,photo});
+  if(pins.length>8)pins.shift();
+  history=[];flash=1;
+}
+
+let raf, bag=[], run=0;
+function next(){ // shuffle: every effect once before any repeats
+  if(!bag.length)bag=FX.map((_,i)=>i).filter(i=>i!==fx).sort(()=>Math.random()-.5);
+  fx=bag.pop();$('name').textContent=FX[fx][0].toUpperCase();
+}
+function loop(){
+  raf=requestAnimationFrame(loop);
+  if(v.readyState<2||v.currentTime===last)return;
+  last=v.currentTime;
+  const now=performance.now(), res=model.detectForVideo(v,now);
+  video(x,'brightness(.6) contrast(1.25) saturate(.6)');
+  pins.forEach((p,i)=>frame(p.r,p.photo,i+1));
+  const pts=[];let open=true, fire=false;
+  const seen={};
+  res.landmarks.forEach((l,i)=>{
+    const q=k=>[(1-l[k].x)*c.width,l[k].y*c.height];
+    const d=(m,n)=>Math.hypot(q(m)[0]-q(n)[0],q(m)[1]-q(n)[1]);
+    const ratio=d(4,8)/d(0,9), id=res.handedness[i][0].categoryName;
+    // 0 = ready, a time = touch started, -1 = already pinned
+    let t=pinched[id];
+    if(ratio>.4)t=0;
+    else if(t===0&&ratio<TOUCH)t=now;
+    else if(t>0){
+      if(ratio>TOUCH+.07)t=0;
+      else if(now-t>HOLD){fire=true;t=-1}
+    }
+    seen[id]=t;
+    if(ratio<.65)open=false;
+    pts.push(q(4),q(8));
+    x.save();x.strokeStyle=G;x.lineWidth=4;x.shadowColor=G;x.shadowBlur=20;
+    x.beginPath();x.moveTo(...q(4));[3,2,5,6,7,8].forEach(k=>x.lineTo(...q(k)));x.stroke();
+    x.fillStyle=P;[4,8].forEach(k=>{x.beginPath();x.arc(...q(k),10,0,7);x.fill()});
+    x.restore();
+  });
+  pinched=seen;
+  live=null;
+  if(pts.length&&open){
+    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+    const a=Math.max(0,Math.min(...xs)),b=Math.max(0,Math.min(...ys));
+    const w=Math.min(c.width,Math.max(...xs))-a,h=Math.min(c.height,Math.max(...ys))-b;
+    if(w>60&&h>60){live=[a,b,w,h].map(Math.round);history.push({t:now,r:live})}
+  }
+  history=history.filter(h=>now-h.t<1500);
+  if(fire){pin(now);next()}
+  if(live)frame(live);
+  if(flash>.02){x.fillStyle=`rgba(255,255,255,${flash})`;x.fillRect(0,0,c.width,c.height);flash*=.7}
+}
+
+// start screen
+const eye=$('eye'), e=eye.getContext('2d'), pic=new Image();
+let n=0, timer, from=null, start=0;
+pic.onload=()=>show();
+pic.src='eye.png';
+function show(){
+  if(!pic.width)return;
+  const k=Math.max(eye.width/pic.width,eye.height/pic.height),w=pic.width*k,h=pic.height*k;
+  e.save();e.filter=n<0?'none':FX[n][1];
+  e.drawImage(pic,(eye.width-w)/2,(eye.height-h)/2,w,h);
+  e.filter='none';FX[n]?.[2]?.(e,[0,0,eye.width,eye.height]);e.restore();
+}
+const step=()=>{n=(n+1)%FX.length;show()};
+const cycle=()=>{clearInterval(timer);timer=setInterval(step,700)};
+const home=$('home'), cur=$('cursor');
+home.onpointerdown=ev=>{
+  clearInterval(timer);from=[ev.clientX,ev.clientY];start=n;
+  home.setPointerCapture(ev.pointerId);
+};
+home.onpointermove=ev=>{
+  cur.style.left=ev.clientX+'px';cur.style.top=ev.clientY+'px';
+  if(!from)return;
+  const p=Math.min(1,Math.hypot(ev.clientX-from[0],ev.clientY-from[1])/(innerWidth*.45));
+  $('prog').style.width=p*100+'%';
+  const m=(start+Math.floor(p*6))%FX.length;
+  if(m!==n){n=m;show()}
+  if(p===1)enter();
+};
+home.onpointerup=home.onpointercancel=()=>{from=null;$('prog').style.width=0};
+$('skip').onclick=ev=>{if(ev.detail===0)enter()}; // keyboard
+// camera screen
+const say=t=>$('status').textContent=t;
+async function enter(){
+  const me=++run;from=null;clearInterval(timer);
+  home.hidden=true;$('app').hidden=false;
+  fx=Math.max(n,0);bag=[];$('name').textContent=FX[fx][0].toUpperCase();
+  x.clearRect(0,0,c.width,c.height);say('Starting camera…');
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{width:1280,height:720,facingMode:'user'}});
+    if(me!==run)return stream.getTracks().forEach(t=>t.stop());
+    v.srcObject=stream;await v.play();
+    c.width=v.videoWidth;c.height=v.videoHeight;
+    if(!model){
+      say('Loading hand tracking…');
+      const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+      const {FilesetResolver,HandLandmarker}=await import(base+'/vision_bundle.mjs');
+      model=await HandLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(base+'/wasm'),{
+        baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'},
+        runningMode:'VIDEO',numHands:2});
+    }
+    if(me!==run)return;
+    cancelAnimationFrame(raf);pinched={};history=[];last=-1;
+    say('Ready. Make an L, then pinch.');loop();
+  }catch(err){say('Camera or tracking failed. Allow the camera, check your internet, then go Home and try again.')}
+}
+$('back').onclick=()=>{
+  run++;cancelAnimationFrame(raf);v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;
+  $('app').hidden=true;home.hidden=false;$('prog').style.width=0;cycle();
+};
+c.onclick=next;
+$('clear').onclick=()=>pins=[];
+$('shot').onclick=()=>{const a=document.createElement('a');a.download='fingerture.png';a.href=c.toDataURL();a.click()};
+$('support').href=SUPPORT_LINK;
+cycle();
+</script></body></html>
