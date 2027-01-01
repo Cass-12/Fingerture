@@ -2,11 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fingerture</title>
-<meta name="description" content="Frame yourself with your fingers. A hand-tracking photo booth with 10 effects.">
+
 <meta property="og:type" content="website"><meta property="og:url" content="https://cass-12.github.io/fingerture/">
 <meta property="og:image" content="https://cass-12.github.io/fingerture/preview.png">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0a0c10">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:ital,wght@0,700;1,800&family=Rubik+Glitch&family=Inter+Tight:wght@800&family=Familjen+Grotesk:wght@700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+
 <style>
 :root{--x:clamp(16px,4vw,56px);--topo:url("contours.png")}
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#000}
@@ -180,13 +181,10 @@ function dots(g,r){
 }
 const tone=h=>`grayscale(1) sepia(1) hue-rotate(${h}deg) saturate(6) contrast(1.3)`;
 const FX=[
-  // black & white (0-9)
   ['classic','grayscale(1) contrast(1.15)'],['xerox','grayscale(1) contrast(3)'],['high key','grayscale(1) brightness(1.45)'],['noir','grayscale(1) brightness(.8) contrast(1.6)',vig],['negative','grayscale(1) invert(1)'],
   ['film grain','grayscale(1) contrast(1.2)',noise],['scanline','grayscale(1) contrast(1.3)',scan],['halftone','grayscale(1) contrast(1.3)',dots],['mirror','grayscale(1)',mirror],['echo','grayscale(1) brightness(1.1)',trail],
-  // grunge (10-19)
   ['rust','sepia(.8) saturate(1.8) contrast(1.2)'],['worn','sepia(.5) contrast(.85) brightness(1.1)',noise],['torn tape','sepia(.4) contrast(1.4)',glitch],['flash','brightness(1.5) contrast(1.6) saturate(.7)'],['basement','brightness(.75) contrast(1.4) sepia(.4)',vig],
   ['bleach','saturate(.35) contrast(1.8)'],['mud','sepia(1) contrast(1.2)',paint2('#8a6a3c','multiply')],['photocopy','sepia(1) contrast(2.4)'],['vhs','saturate(1.4) sepia(.3)',scan],['pixel trash','sepia(.5) saturate(1.6)',pixel],
-  // neon (20-29)
   ['neon noir','saturate(3) hue-rotate(250deg) contrast(1.3)'],['acid',tone(35)],['hot pink',tone(280)],['electric',tone(170)],['rgb split','saturate(2) contrast(1.2)',split],
   ['holo','grayscale(1) contrast(1.4)',holo],['glitch','saturate(2.5) contrast(1.3)',glitch],['uv','invert(1) hue-rotate(180deg) saturate(3)'],['laser','saturate(2.5) brightness(1.1)',(g,r)=>{paint2('#ff2bd655','screen')(g,r);g.globalCompositeOperation='source-over';scan(g,r)}],['rave blur','saturate(2.5) brightness(1.1)',trail]];
 const POOL={bw:0,grunge:10,neon:20};
@@ -242,7 +240,6 @@ function loop(){
     const q=k=>[(1-l[k].x)*c.width,l[k].y*c.height];
     const d=(m,n)=>Math.hypot(q(m)[0]-q(n)[0],q(m)[1]-q(n)[1]);
     const ratio=d(4,8)/d(0,9), id=res.handedness[i][0].categoryName;
-    // 0 = ready, a time = touch started, -1 = already pinned
     let t=pinched[id];
     if(ratio>.4)t=0;
     else if(t===0&&ratio<TOUCH)t=now;
@@ -280,7 +277,6 @@ function loop(){
   if(flash>.02){x.fillStyle=`rgba(255,255,255,${flash})`;x.fillRect(0,0,c.width,c.height);flash*=.7}
 }
 
-// start screen
 const eye=$('eye'), e=eye.getContext('2d'), PICS={};let pic;
 let n=0, timer, from=null, start=0;
 const themeKey=()=>['bw','grunge','neon'][$('home').className.match(/t(\d)/)[1]-1];
@@ -343,7 +339,6 @@ home.onpointerup=home.onpointercancel=()=>{
   drag=null;$('prog').style.width=0;paint();
 };
 $('skip').onclick=()=>go('style');
-// pages
 const START={grunge:['rust','t2','Grunge'],bw:['classic','t1','Black & White'],neon:['neon noir','t3','Neon']};
 let style='bw';
 const effectOf=k=>FX.findIndex(f=>f[0]===START[k][0]);
@@ -372,11 +367,9 @@ document.querySelectorAll('.band,.head').forEach(el=>{
   el.prepend(w);
 });
 document.querySelectorAll('.date').forEach(e=>e.textContent=new Date().toLocaleDateString('en-GB'));
-// title: top left, top right, bottom right, bottom left, with three themes
 let turnNo=0;
 setInterval(()=>{turnNo++;$("home").className=`page t${turnNo%3+1} p${turnNo%4}`;
   if(!drag){pic=PICS[themeKey()];n=-1;show();if(!/\b(in|st)\b/.test(document.body.className))cycle()}},3000);
-// camera screen
 const say=t=>$('status').textContent=t;
 async function enter(){
   const me=++run;from=null;clearInterval(timer);
